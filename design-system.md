@@ -73,7 +73,7 @@ Numbers that change (scores, HP, timers) use `font-variant-numeric: tabular-nums
 | **Hero tile** | Square portrait rendered from the real 3D model + name + role eyebrow. Selected: `--fx` border, inset ring, glow, lifted 2px, and the role turns `--fx-2`. Never invert to white. |
 | **Stage** | A live WebGL preview of the selected hero on a pedestal with a faction ring, turning slowly. A faction radial glow behind it. The name and role sit bottom-left. |
 | **Stat bars** | Health, Damage, Reach, Mobility. 6px track, filled `--fx → --fx-2`, with the value on the right. |
-| **Pattern grid** | A 7×7 board with the hero in the centre (white dot). Filled `--fx` = can move, gold outline = can strike, filled with a gold outline = both. Shape, not hue, tells them apart, so it reads on either faction. A legend underneath. |
+| **Pattern grid** | A 7×7 board with the hero in the centre (white dot). Filled `--fx` = can move, gold outline = can strike, filled with a gold outline = both. Shape, not hue, tells them apart, so it reads on either faction. A line filled to the edge means "any distance" (Warrior). A legend underneath. |
 | **Ability row** | Key cap (Q or R) + name + one sentence. The ult key cap is gold. |
 | **Primary button** (`.btn.cta`) | Gold gradient, `--gold-ink` text, 48px or taller. One per screen. |
 | **Secondary button** (`.btn`) | `--ink-1` fill, `--line-2` border. |
@@ -87,6 +87,8 @@ Numbers that change (scores, HP, timers) use `font-variant-numeric: tabular-nums
 | **Announcer** (`#feed`) | A centred pill under the scoreboard. One message, fades after 2.6s. For match events and your own actions only. |
 | **Kill log** (`#log`) | Right side, newest first, at most 4 entries, each fading after 5s. Killer and victim in faction colours; "You" in gold. |
 | **Controls** | Joystick bottom-left. Action cluster bottom-right: Strike (92px, faction ring), Skill and Ult (64px). Cooldown shows as a conic dim plus a seconds number. The ult ring turns gold when ready. |
+| **Board cursor** (mouse) | Default arrow over the board. A gold sword over an enemy (its model or its square): click to attack. A pointer over a gold skill square while aiming. |
+| **Target marker** | The enemy you are attacking gets a pulsing gold ring at its feet and a gold sword floating over its head. Both follow it until it falls or you give another order. |
 | **Downed** | Centred caption "You fell" + countdown over a red vignette. |
 
 ### Overlays
@@ -117,7 +119,7 @@ Wings flap gently (±0.14 rad). Leaders flap slower. Leader wings stay at about 
 
 | Class | Role | Scale | Gear | Reads as |
 | --- | --- | --- | --- | --- |
-| Warrior | Fighter | 1.00 | Open helm with crest, longsword, round shield | Balanced knight |
+| Warrior | Fighter | 1.00 | Open helm with crest, longsword, round shield | Balanced knight (moves like a chess queen) |
 | Tank | Tank | 1.12 | Great helm with a glowing visor slit, huge pauldrons, tower shield with faction emblem, mace | Wall |
 | Rogue | Assassin | 0.95 | Pointed hood, face mask, short cape, twin reverse-grip daggers | Lean and fast |
 | Mage | Ranged | 1.00 | Full robe, deep hood with glowing eyes, staff with a floating orb (angel: gold crescent; demon: bone claws) | Caster |

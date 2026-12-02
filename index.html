@@ -30,7 +30,10 @@ button{font:inherit;color:inherit}
 button:focus-visible{outline:2px solid var(--gold-2);outline-offset:3px}
 kbd{font:700 12px var(--ui);padding:1px 6px;border-radius:5px;background:var(--ink-3);border:1px solid var(--line-2);color:var(--text)}
 .eyebrow{font:700 11px var(--ui);letter-spacing:.16em;text-transform:uppercase;color:var(--text-3)}
-#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:default}
+/* mouse cursor over the board: a sword over an enemy (click to attack), a pointer over a gold skill square */
+#c.atk{cursor:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'><g stroke-linecap='round' fill='none'><path d='M4 4L20 20M15 25L25 15M22 22L28 28' stroke='%231c1406' stroke-width='6'/><path d='M4 4L20 20' stroke='%23f7d88a' stroke-width='3'/><path d='M15 25L25 15' stroke='%23e8b84a' stroke-width='3'/><path d='M22 22L28 28' stroke='%23a4573a' stroke-width='3'/></g></svg>") 3 3,crosshair}
+#c.aim{cursor:pointer}
 #labels{position:fixed;inset:0;pointer-events:none;overflow:hidden}
 
 /* world labels */
@@ -300,7 +303,7 @@ kbd{font:700 12px var(--ui);padding:1px 6px;border-radius:5px;background:var(--i
     <table>
       <tr><th>Move</th><td>Left stick or <kbd id="mvk">WASD</kbd>. You move in your hero's pattern.</td></tr>
       <tr><th>Walk to</th><td>Right-click a square (tap on touch).</td></tr>
-      <tr><th>Strike</th><td>Left-click an enemy to attack it. <kbd>Space</kbd> or left-click the ground hits the best target in reach, or runs you in to the nearest one. Right-clicking an enemy attacks it too.</td></tr>
+      <tr><th>Strike</th><td>Left-click an enemy (the cursor turns into a sword) to attack it: a sword hangs over it and you keep after it until it falls or you give another order. <kbd>Space</kbd> hits the best target in reach, or runs you in to the nearest one. Right-clicking an enemy attacks it too.</td></tr>
       <tr><th>Skill</th><td><kbd id="qk">Q</kbd> fires at the best target. With nobody in reach, gold squares let you use it to move.</td></tr>
       <tr><th>Ultimate</th><td><kbd>R</kbd> when the gold bar is full.</td></tr>
       <tr><th>Camera</th><td>Drag to turn, scroll or pinch to zoom.</td></tr>
@@ -355,10 +358,10 @@ const W=24,H=16,HS=1.3;
 const ULT_K=.075,ULT_P=.3;
 const TIMECAP=780,TOLL=30;  // 13:00 time limit; respawns always on (6s, +1s per 20s of match time, max 30s)
 const CLS={
-  squire:{name:'Warrior',role:'Fighter',hp:270,dmg:64,cd:1.3,wind:.22,step:.24,q:5,qn:'Dash',rn:'Promote',reach:[.34,'1 sq'],mob:[.35,'Low'],
-    blurb:'Steady front-liner. Steps 1 square straight (2 near your base) and strikes the four diagonals.',
-    qd:'Hop up to 2 squares diagonally, then cut every enemy on the diagonals around you.',
-    rd:'Become a Tank, Rogue or Mage for 12 seconds, with its ult ready.'},
+  squire:{name:'Warrior',role:'Fighter',hp:270,dmg:64,cd:1.3,wind:.22,step:.24,q:5,qn:'Dash',rn:'Promote',reach:[.34,'1 sq'],mob:[1,'Any distance'],stick:1,
+    blurb:'Moves like a queen: any distance in all 8 directions until something blocks it. Strikes the 8 squares around it.',
+    qd:'Hop up to 3 squares in any direction, then cut every enemy on the 8 squares around you.',
+    rd:'Become a Tank, Rogue or Mage for 12 seconds, with its ult ready. An unspent borrowed ult is lost when it ends.'},
   bulwark:{name:'Tank',role:'Tank',hp:440,dmg:46,cd:2.2,wind:.3,step:.32,q:7,qn:'Charge',rn:'Bastion',reach:[.34,'1 sq'],mob:[.7,'Medium'],
     blurb:'The wall. Slides up to 3 squares straight and strikes the four squares next to it.',
     qd:'Rush up to 3 squares straight. The first enemy you hit takes heavy damage and is shoved back.',
@@ -373,7 +376,7 @@ const CLS={
     rd:'A 6-square diagonal beam that hits everyone on the line.'},
   sovereign:{name:'Leader',hp:3000,dmg:80,cd:1.9,wind:.5,step:1}
 };
-const ICON={strike:'',squire:'<path d="M5 5L19 19M19 5L5 19"/>',bulwark:'<path d="M3 12H17M12 6L18 12L12 18"/><path d="M20 6V18"/>',
+const ICON={strike:'',squire:'<path d="M12 3V21M3 12H21M5.5 5.5L18.5 18.5M18.5 5.5L5.5 18.5"/>',bulwark:'<path d="M3 12H17M12 6L18 12L12 18"/><path d="M20 6V18"/>',
   vaulter:'<path d="M7 3V16H14"/><path d="M11 13L14 16L11 19"/>',seer:'<path d="M5 19L18 6"/><path d="M10 6H18V14"/>',
   ult:'<path d="M3 18H21"/><path d="M3 18L2 8L7.5 12L12 5L16.5 12L22 8L21 18"/>',promote:'<path d="M12 3L14.6 9H21L15.8 12.8L17.8 19L12 15.2L6.2 19L8.2 12.8L3 9H9.4Z"/>'};
 const ORTH=[[1,0],[-1,0],[0,1],[0,-1]],DIAG=[[1,1],[1,-1],[-1,1],[-1,-1]],
@@ -516,6 +519,11 @@ function hlOn(x,z,col,k){const m=hl[x][z];m.visible=true;m.material.color.setHex
 const marker=new THREE.Mesh(new THREE.RingGeometry(.3,.4,32),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.8}));marker.rotation.x=-Math.PI/2;marker.visible=false;scene.add(marker);
 const tRing=new THREE.Mesh(new THREE.RingGeometry(.52,.62,36),new THREE.MeshBasicMaterial({color:0xffd27a,transparent:true,opacity:.9,depthWrite:false}));
 tRing.rotation.x=-Math.PI/2;tRing.visible=false;scene.add(tRing);
+/* a gold sword that hangs over the enemy you are chasing and follows it until you strike or switch */
+const tSword=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');g.lineCap='round';
+  const ln=(a,b,d,e,w,s)=>{g.strokeStyle=s;g.lineWidth=w;g.beginPath();g.moveTo(a,b);g.lineTo(d,e);g.stroke()};
+  for(const[w,o]of[[9,1],[4.5,0]]){const k=o?'#1c1406':null;ln(32,58,32,18,w,k||'#f7d88a');ln(18,18,46,18,w,k||'#e8b84a');ln(32,18,32,6,w,k||'#a4573a')}
+  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthTest:false}));s.scale.setScalar(.8);s.renderOrder=9;s.visible=false;scene.add(s);return s})();
 
 /* strike telegraphs: a lit square that warns before the hit lands */
 const telG=new THREE.PlaneGeometry(.96,.96),tels=[];
@@ -658,17 +666,16 @@ const enemiesOf=u=>S.units.filter(o=>o.alive&&o.team!==u.team);
 
 /* ---------- movement patterns ---------- */
 const kPath=(x,z,dx,dz)=>{const sx=Math.sign(dx),sz=Math.sign(dz);return Math.abs(dx)===2?[[x+sx,z],[x+2*sx,z]]:[[x,z+sz],[x,z+2*sz]]};
-function nearBase(u,x,z){for(const[dx,dz]of[[0,0],...ALL8])if(inBase(u.team,x+dx,z+dz))return true;return false}
 function moves(u,x=u.x,z=u.z){const c=eff(u),r=[];
   const h0=M[x][z].h;const slide=(D,m)=>{for(const[dx,dz]of D)for(let i=1;i<=m;i++){const a=x+dx*i,b=z+dz*i;if(!walk(a,b)||occ(a,b,u)||M[a][b].h>h0)break;r.push([a,b])}};
-  if(c==='squire')slide(ORTH,nearBase(u,x,z)?2:1);else if(c==='bulwark')slide(ORTH,3);else if(c==='seer')slide(DIAG,3);
+  if(c==='squire')slide(ALL8,Math.max(W,H));else if(c==='bulwark')slide(ORTH,3);else if(c==='seer')slide(DIAG,3);
   else if(c==='vaulter')for(const[dx,dz]of KN){const a=x+dx,b=z+dz;if(walk(a,b)&&!occ(a,b,u)&&kPath(x,z,dx,dz).every(([p,q])=>walk(p,q)))r.push([a,b])}
   return r}
 function clearLine(x,z,t){const sx=Math.sign(t.x-x),sz=Math.sign(t.z-z),n=Math.max(Math.abs(t.x-x),Math.abs(t.z-z));
   for(let i=1;i<n;i++){const a=x+sx*i,b=z+sz*i;if(shotBlock(a,b)||unitAt(a,b))return false}return true}
 /* attack patterns: where each hero can strike from (x,z) */
 function canHitFrom(u,x,z,t){const c=eff(u),ax=Math.abs(t.x-x),az=Math.abs(t.z-z);
-  if(c==='squire')return ax===1&&az===1;
+  if(c==='squire')return Math.max(ax,az)===1;
   if(c==='bulwark')return ax+az===1;
   if(c==='vaulter')return(ax===1&&az===2)||(ax===2&&az===1);
   if(c==='seer')return ax===az&&ax>=1&&ax<=3&&clearLine(x,z,t);
@@ -731,7 +738,7 @@ function die(t,a){t.alive=false;t.path=[];t.target=t.chase=null;t.busy=0;t.lbl.s
   logKill(a,t)}
 function respawn(u){const sp=SPAWN[u.team].find(([x,z])=>!occ(x,z,u))||SPAWN[u.team][0];
   u.x=sp[0];u.z=sp[1];u.from=[u.x,u.z];u.mt=1;u.path=[];u.hp=u.max;u.alive=true;u.anim=false;u.busy=0;u.target=u.chase=null;u.retreat=false;
-  if(u.promo){u.promo=null;rebuild(u)}u.root.visible=true;u.root.scale.setScalar(HS);u.root.rotation.z=0;u.root.position.copy(wpos(u.x,u.z));u.lbl.style.display=''}
+  if(u.promo)endPromo(u);u.root.visible=true;u.root.scale.setScalar(HS);u.root.rotation.z=0;u.root.position.copy(wpos(u.x,u.z));u.lbl.style.display=''}
 
 /* Strike = a capture: lock the target's square, wind up, and hit whoever stands there when it lands */
 function strike(u,t){const c=eff(u),C=CLS[c];u.scd=C.cd;u.busy=C.wind+.18;u.path=[];
@@ -752,14 +759,14 @@ function strike(u,t){const c=eff(u),C=CLS[c];u.scd=C.cd;u.busy=C.wind+.18;u.path
 const INSTANT=(c,w)=>(c==='bulwark'&&w==='r');
 function options(u,w){const c=eff(u),r=[],h0=M[u.x][u.z].h;
   if(INSTANT(c,w))return[[u.x,u.z]];
-  if(c==='squire'&&w==='q')for(const[dx,dz]of DIAG)for(let i=1;i<=2;i++){const x=u.x+dx*i,z=u.z+dz*i;if(!walk(x,z)||occ(x,z,u)||M[x][z].h>h0)break;r.push([x,z])}
+  if(c==='squire'&&w==='q')for(const[dx,dz]of ALL8)for(let i=1;i<=3;i++){const x=u.x+dx*i,z=u.z+dz*i;if(!walk(x,z)||occ(x,z,u)||M[x][z].h>h0)break;r.push([x,z])}
   if(c==='bulwark')for(const[dx,dz]of ORTH)for(let i=1;i<=3;i++){const x=u.x+dx*i,z=u.z+dz*i;if(!walk(x,z)||M[x][z].h>h0)break;r.push([x,z]);if(unitAt(x,z))break}
   if(c==='vaulter')for(const[dx,dz]of KN){const x=u.x+dx,z=u.z+dz;if(walk(x,z)&&!occ(x,z,u)&&kPath(u.x,u.z,dx,dz).every(([p,q])=>walk(p,q)))r.push([x,z])}
   if(c==='seer')for(const[dx,dz]of DIAG)for(let i=1;i<=(w==='r'?6:5);i++){const x=u.x+dx*i,z=u.z+dz*i;if(shotBlock(x,z))break;r.push([x,z])}
   return r}
 function plan(u,w,o){const c=eff(u),en=(x,z)=>{const t=inb(x,z)&&unitAt(x,z);return t&&t.team!==u.team?t:null};const P={hits:[],land:null,mult:1,end:null,push:null};
   const dir=o?[Math.sign(o[0]-u.x),Math.sign(o[1]-u.z)]:[0,0],h0=M[u.x][u.z].h;
-  if(c==='squire'&&w==='q'){P.land=o;DIAG.forEach(([dx,dz])=>{const t=en(o[0]+dx,o[1]+dz);t&&P.hits.push(t)});P.mult=1.3}
+  if(c==='squire'&&w==='q'){P.land=o;ALL8.forEach(([dx,dz])=>{const t=en(o[0]+dx,o[1]+dz);t&&P.hits.push(t)});P.mult=1.3}
   else if(c==='bulwark'&&w==='q'){let land=[u.x,u.z];const n=Math.max(Math.abs(o[0]-u.x),Math.abs(o[1]-u.z));
     for(let i=1;i<=n;i++){const x=u.x+dir[0]*i,z=u.z+dir[1]*i;if(!walk(x,z)||M[x][z].h>h0)break;const t=unitAt(x,z);if(t){if(t.team!==u.team){P.hits.push(t);P.push=[t,x+dir[0],z+dir[1]]}break}land=[x,z]}
     P.land=land;P.mult=1.4}
@@ -791,6 +798,9 @@ async function cast(u,w,o){if(!u.alive||u.anim||u.busy>0)return;const c=eff(u);
   if(P.push){const[t,x,z]=P.push;if(t.alive&&walk(x,z)&&!occ(x,z,t)&&M[x][z].h<=M[t.x][t.z].h){t.from=[t.x,t.z];t.x=x;t.z=z;t.mt=0;t.mdur=.15;t.path=[];t.busy=Math.max(t.busy,.5)}}}
 function promote(u,cls){u.promo={cls,t:12};rebuild(u);u.ult=100;shock(u.root.position,2.2,0xf0b43a);spark(u.root.position,0xf0b43a,1.4);
   if(u.isPlayer){feed(`Promoted to ${CLS[cls].name}. Ult ready.`);sfx('ult')}}
+/* the ult granted by Promote belongs to the borrowed hero: whatever is left of it ends with the promotion,
+   so Promote recharges from zero instead of being ready again the moment the promotion fades */
+function endPromo(u,msg){u.promo=null;u.ult=0;rebuild(u);if(u.isPlayer){if(msg)feed(msg);if(S.player===u)setIcons()}}
 
 /* ---------- AI ---------- */
 function botThink(u){
@@ -812,7 +822,7 @@ function update(u,dt){
   u.scd=Math.max(0,u.scd-dt);if(u.kickT>0)u.kickT-=dt;if(u.busy>0)u.busy-=dt;
   if(u.isKing){if(u.scd<=0&&u.busy<=0){const t=enemiesOf(u).filter(e=>canHit(u,e)).sort((a,b)=>cheb(u,a)-cheb(u,b)||a.hp-b.hp)[0];if(t){strike(u,t);if(t.isPlayer&&!u._warned){u._warned=1;feed(`You are inside their castle: the ${LEADER[u.team]} fires at you`)}}}return}
   u.cq=Math.max(0,u.cq-dt);u.ult=Math.min(100,u.ult+dt*ULT_P);
-  if(u.promo){u.promo.t-=dt;if(u.promo.t<=0){u.promo=null;rebuild(u);if(u.isPlayer)feed('Promotion faded')}}
+  if(u.promo){u.promo.t-=dt;if(u.promo.t<=0)endPromo(u,'Promotion faded')}
   if(inBase(u.team,u.x,u.z)&&!enemiesOf(u).some(e=>!e.isKing&&cheb(u,e)<=3))u.hp=Math.min(u.max,u.hp+u.max*.06*dt);
   if(u.anim||u.busy>0)return;
   if(u.mt<1){u.mt=Math.min(1,u.mt+dt/u.mdur);if(u.mt>=1)u.pause=.1}
@@ -823,7 +833,7 @@ function update(u,dt){
       u.x=nx;u.z=nz;u.mt=0;u.wait=0;faceTo(u,wpos(nx,nz))}}
   if(u.mt<1)return;
   if(u.isPlayer){const t=u.chase;if(!t)return;if(!t.alive){u.chase=null;return}
-    if(canHit(u,t)){if(u.scd<=0){u.chase=null;strike(u,t)}}
+    if(canHit(u,t)){if(u.scd<=0)strike(u,t)}
     else if(!u.path.length){u.repT-=dt;if(u.repT<=0){u.repT=.3;const p=pathToHit(u,t);if(p)u.path=p}}
     return}
   let t=u.target&&u.target.alive&&canHit(u,u.target)?u.target:null;
@@ -891,8 +901,9 @@ function stickMove(){const p=S.player;if(!p||!p.alive||p.anim||p.busy>0||p.mt<1|
   let jx=S.joy.x,jy=S.joy.y;if(!S.joy.on){jx=0;jy=0;for(const k of S.keys){jx+=KEYDIR[k][0];jy+=KEYDIR[k][1]}}
   const L=Math.hypot(jx,jy);if(L<.4)return;jx/=L;jy/=L;
   const th=cam.theta,wx=jx*Math.cos(th)+jy*Math.sin(th),wz=-jx*Math.sin(th)+jy*Math.cos(th);
-  let best=null,bs=.72;
-  for(const[x,z]of moves(p)){const dx=x-p.x,dz=z-p.z,l=Math.hypot(dx,dz),d=(dx*wx+dz*wz)/l;const s=d+(d>.9?l*.03:0);if(s>bs){bs=s;best=[x,z]}}
+  /* a queen would otherwise fly to the far wall on every key press: the stick steps it one square at a time */
+  let best=null,bs=.72;const cap=CLS[eff(p)].stick||99;
+  for(const[x,z]of moves(p)){const dx=x-p.x,dz=z-p.z;if(Math.max(Math.abs(dx),Math.abs(dz))>cap)continue;const l=Math.hypot(dx,dz),d=(dx*wx+dz*wz)/l;const s=d+(d>.9?l*.03:0);if(s>bs){bs=s;best=[x,z]}}
   if(best){p.chase=null;cancelAim();p.path=[best]}}
 const joy=$('#joy'),knob=$('#knob');let joyId=null;
 function joyMove(e){const r=joy.getBoundingClientRect();let x=(e.clientX-r.left-r.width/2)/(r.width/2),y=(e.clientY-r.top-r.height/2)/(r.height/2);const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}
@@ -904,7 +915,7 @@ joy.addEventListener('pointerup',joyEnd);joy.addEventListener('pointercancel',jo
 
 /* ---------- menu & match ---------- */
 const HEROES=['squire','bulwark','vaulter','seer'];
-const PAT={squire:{mv:[ORTH,1],st:[DIAG,1]},bulwark:{mv:[ORTH,3],st:[ORTH,1]},vaulter:{mv:[KN,1],st:[KN,1]},seer:{mv:[DIAG,3],st:[DIAG,3]}};
+const PAT={squire:{mv:[ALL8,3],st:[ALL8,1]},bulwark:{mv:[ORTH,3],st:[ORTH,1]},vaulter:{mv:[KN,1],st:[KN,1]},seer:{mv:[DIAG,3],st:[DIAG,3]}};
 const box=st=>({get(k){try{return st().getItem('hh.'+k)}catch(e){return null}},set(k,v){try{st().setItem('hh.'+k,v)}catch(e){}}});
 const store=box(()=>localStorage),sess=box(()=>sessionStorage);
 {const t=store.get('team'),c=store.get('cls');if(t==='ivory'||t==='obsidian')S.team=t;S.cls=HEROES.includes(c)?c:'squire'}
@@ -1017,17 +1028,29 @@ function pick(cx,cy){ndc.set(cx/innerWidth*2-1,-(cy/innerHeight)*2+1);ray.setFro
   const objs=tiles.concat(S.units.filter(u=>u.alive&&u.team!==S.team).map(u=>u.root));
   for(const h of ray.intersectObjects(objs,true)){let o=h.object;while(o){if(o.userData.tile)return{x:o.userData.x,z:o.userData.z};
     const u=S.units.find(u=>u.root===o);if(u)return{x:u.x,z:u.z,u};o=o.parent}}return null}
-/* attack one chosen enemy: strike now if it is in reach, otherwise run in until it is */
+/* an enemy counts as under the cursor whether the ray meets its model or the square it stands on,
+   so a click near a small or far-away hero still targets it */
+function pickFoe(cx,cy){const h=pick(cx,cy);if(!h)return null;if(h.u)return h;const u=unitAt(h.x,h.z);return u&&u.team!==S.team?{x:h.x,z:h.z,u}:h}
+/* hover: swap the cursor to a sword over enemies (at most one raycast per frame) */
+let hoverEv=null;
+cv.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&!ptrs.size)hoverEv=e});
+cv.addEventListener('pointerleave',()=>{hoverEv=null;cv.className=''});
+function hoverCursor(){if(!hoverEv)return;const e=hoverEv;hoverEv=null;
+  if(S.phase!=='play'){cv.className='';return}
+  const h=pickFoe(e.clientX,e.clientY);cv.className=h&&h.u?'atk':S.aim&&h&&S.aimMap&&S.aimMap.has(h.x+','+h.z)?'aim':''}
+/* attack one chosen enemy: keep after it (the sword marks it) and strike whenever it is in reach,
+   until it falls or you give another order (move, stick, Space) */
 function attack(t){const p=S.player;if(S.phase!=='play'||!p.alive||p.anim)return;cancelAim();
-  if(canHit(p,t)&&p.scd<=0&&p.busy<=0&&p.mt>=1){p.chase=null;strike(p,t);return}
+  if(canHit(p,t)&&p.scd<=0&&p.busy<=0&&p.mt>=1){p.chase=t;strike(p,t);return}
   p.chase=t;p.repT=0;if(!canHit(p,t))p.path=[];marker.visible=false}
-/* mouse: right-click moves (or attacks an enemy under the cursor), left-click strikes. Touch and pen: tap walks, as before. */
-function click(e){const hit=pick(e.clientX,e.clientY);const foe=hit&&hit.u&&hit.u.team!==S.team?hit.u:null;
+/* mouse: right-click moves (or attacks an enemy under the cursor); left-click attacks the enemy under the cursor
+   and does nothing on empty ground. Touch and pen: tap walks, as before. */
+function click(e){const hit=pickFoe(e.clientX,e.clientY);const foe=hit&&hit.u&&hit.u.team!==S.team?hit.u:null;
   if(e.pointerType!=='mouse'){if(hit)onTap(hit.x,hit.z);return}
   if(e.button===2){if(foe)return attack(foe);cancelAim();if(hit)onTap(hit.x,hit.z);return}
   if(e.button!==0)return;
   if(S.aim){if(hit)onTap(hit.x,hit.z);return}
-  if(foe)attack(foe);else pressStrike()}
+  if(foe)attack(foe)}
 
 /* ---------- loop ---------- */
 function resize(){renderer.setSize(innerWidth,innerHeight,false);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()}
@@ -1046,7 +1069,9 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.1,(now-last)/1
   for(const u of S.units){place(u);if(u.alive){if(u.busy<=0)u.body.position.y=Math.sin(now/600+u.ph)*.025;animHero(u.body,now,u.ph);
     if(u.ring)u.ring.material.opacity=.6+.3*Math.sin(now/300)}}
   for(const m of tels)m.material.opacity=.35+.35*Math.abs(Math.sin((now-m.userData.t0)/70));
-  {const p=S.player,t=p&&p.alive&&p.chase;tRing.visible=!!(t&&t.alive);if(tRing.visible){tRing.position.copy(t.root.position);tRing.position.y+=.05;tRing.material.opacity=.6+.3*Math.sin(now/150)}}
+  {const p=S.player,t=p&&p.alive&&p.chase;tRing.visible=!!(t&&t.alive);if(tRing.visible){tRing.position.copy(t.root.position);tRing.position.y+=.05;tRing.material.opacity=.6+.3*Math.sin(now/150)}
+    tSword.visible=tRing.visible;if(tSword.visible){tSword.position.copy(t.root.position);tSword.position.y+=(t.isKing?3.6:2.5)+.12*Math.sin(now/220)}}
+  hoverCursor();
   if(marker.visible){const p=(now-marker.userData.t)/700;marker.scale.setScalar(1+p*.4);marker.material.opacity=Math.max(0,.8*(1-p));if(p>1)marker.visible=false}
   const op=.4+.15*Math.sin(now/260);for(const r of hl)for(const m of r)if(m.visible)m.material.opacity=op*(m.userData.k||1);
   animWorld(now,dt);if(S.phase==='menu'&&!$('#menu').hidden)drawPreview(now);
