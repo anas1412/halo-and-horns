@@ -11,13 +11,13 @@ Built with [three.js](https://threejs.org/), bundled inline. No build step and n
 
 ## How it works
 
-- Pick a side, **Ivory Order** or **Obsidian Pact**, and a hero.
+- Pick a side, **Angels** or **Demons**, and a hero: **Warrior**, **Tank**, **Rogue** or **Mage**.
 - Each Sovereign fires on any enemy inside its castle walls, so break in with care.
 - Every takedown also chips the fallen side's Sovereign.
 - Respawns get slower as the match goes on.
 - At **9:00** the Endgame starts and the fallen stay down.
 - At **13:00** the healthier Sovereign wins.
-- **Promote:** fight as another hero (Bulwark, Vaulter or Seer) for 12 seconds with your ult ready.
+- **Promote:** fight as another hero (Tank, Rogue or Mage) for 12 seconds with your ult ready.
 
 ## Controls
 

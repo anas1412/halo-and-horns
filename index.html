@@ -112,13 +112,13 @@ body{background:var(--bg);color:var(--text);font-family:"Barlow Semi Condensed",
 
 <div id="hud" hidden>
   <div id="top" class="glass">
-    <div class="side">Ivory<div class="kb" id="kI"><i></i></div></div>
+    <div class="side">Angels<div class="kb" id="kI"><i></i></div></div>
     <div class="mid"><span id="sc">0 : 0</span><small id="clock">0:00</small></div>
-    <div class="side r">Obsidian<div class="kb" id="kO"><i></i></div></div>
+    <div class="side r">Demons<div class="kb" id="kO"><i></i></div></div>
   </div>
   <div id="feed"></div>
   <div id="me" class="glass">
-    <div id="who">Vaulter</div>
+    <div id="who">Rogue</div>
     <div class="bar"><i id="hpF"></i><span id="hpT"></span></div>
     <div class="ub"><i id="ultF"></i></div>
   </div>
@@ -136,7 +136,7 @@ body{background:var(--bg);color:var(--text);font-family:"Barlow Semi Condensed",
     <h1>Sovereign Grounds</h1>
     <p class="sub">5 versus 5. Each side guards one Sovereign. Break through and bring theirs down.</p>
     <h2>Side</h2>
-    <div class="seg"><button data-t="ivory" class="on">Ivory Order</button><button data-t="obsidian">Obsidian Pact</button></div>
+    <div class="seg"><button data-t="ivory" class="on">Angels</button><button data-t="obsidian">Demons</button></div>
     <h2>Hero</h2>
     <div class="classes" id="classes"></div>
     <button class="go" id="go">Start match</button>
@@ -148,7 +148,7 @@ body{background:var(--bg);color:var(--text);font-family:"Barlow Semi Condensed",
   <div class="card">
     <h1>Promote</h1>
     <p class="sub">Fight as another hero for 12 seconds, ult ready.</p>
-    <div class="pick"><button data-c="bulwark">Bulwark</button><button data-c="vaulter">Vaulter</button><button data-c="seer">Seer</button></div>
+    <div class="pick"><button data-c="bulwark">Tank</button><button data-c="vaulter">Rogue</button><button data-c="seer">Mage</button></div>
   </div>
 </div>
 
@@ -174,10 +174,10 @@ const W=24,H=16,HS=1.3;
 const ULT_K=.075,ULT_P=.3;
 const ENDGAME=540,TIMECAP=780,TOLL=30;
 const CLS={
-  squire:{name:'Squire',hp:270,dmg:64,cd:1.3,wind:.22,step:.24,q:5,qn:'Dash',rn:'Promote',desc:'Steps 1 straight, 2 near base. Strikes diagonally. Dash: hop 2 diagonally and cut. Ult: become another hero for 12s.'},
-  bulwark:{name:'Bulwark',hp:440,dmg:46,cd:2.2,wind:.3,step:.32,q:7,qn:'Charge',rn:'Bastion',desc:'Slides up to 3 straight. Strikes 1 square ahead. Charge rams and shoves foes back. Ult: blast along its cross.'},
-  vaulter:{name:'Vaulter',hp:300,dmg:56,cd:2.2,wind:.25,step:.27,q:6,qn:'Vault',rn:'Trample',desc:'Jumps in an L, the only hero who climbs. Strikes L squares. Vault: leap and strike L squares from the landing.'},
-  seer:{name:'Seer',hp:230,dmg:54,cd:1.8,wind:.3,step:.28,q:4.5,qn:'Bolt',rn:'Pierce',desc:'Glides up to 3 diagonally. Fires along diagonals, range 3. Ult: a 6-square beam through everyone.'},
+  squire:{name:'Warrior',hp:270,dmg:64,cd:1.3,wind:.22,step:.24,q:5,qn:'Dash',rn:'Promote',desc:'Steps 1 straight, 2 near base. Strikes diagonally. Dash: hop 2 diagonally and cut. Ult: become another hero for 12s.'},
+  bulwark:{name:'Tank',hp:440,dmg:46,cd:2.2,wind:.3,step:.32,q:7,qn:'Charge',rn:'Bastion',desc:'Slides up to 3 straight. Strikes 1 square ahead. Charge rams and shoves foes back. Ult: blast along its cross.'},
+  vaulter:{name:'Rogue',hp:300,dmg:56,cd:2.2,wind:.25,step:.27,q:6,qn:'Vault',rn:'Trample',desc:'Jumps in an L, the only hero who climbs. Strikes L squares. Vault: leap and strike L squares from the landing.'},
+  seer:{name:'Mage',hp:230,dmg:54,cd:1.8,wind:.3,step:.28,q:4.5,qn:'Bolt',rn:'Pierce',desc:'Glides up to 3 diagonally. Fires along diagonals, range 3. Ult: a 6-square beam through everyone.'},
   sovereign:{name:'Sovereign',hp:3000,dmg:80,cd:1.9,wind:.5,step:1}
 };
 const ICON={strike:'',squire:'<path d="M5 5L19 19M19 5L5 19"/>',bulwark:'<path d="M3 12H17M12 6L18 12L12 18"/><path d="M20 6V18"/>',
@@ -187,7 +187,7 @@ const ORTH=[[1,0],[-1,0],[0,1],[0,-1]],DIAG=[[1,1],[1,-1],[-1,1],[-1,-1]],
 KN=[[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]],ALL8=ORTH.concat(DIAG);
 const S={team:'ivory',cls:'vaulter',units:[],phase:'menu',time:0,score:{ivory:0,obsidian:0},player:null,aim:null,aimMap:null,aimT:0,shake:0,joy:{x:0,y:0,on:false},keys:new Set()};
 const other=t=>t==='ivory'?'obsidian':'ivory';
-const TNAME={ivory:'Ivory',obsidian:'Obsidian'};
+const TNAME={ivory:'Angel',obsidian:'Demon'};
 const pickR=a=>a[Math.random()*a.length|0];
 
 /* ---------- map ---------- */
