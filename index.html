@@ -303,7 +303,7 @@ kbd{font:700 12px var(--ui);padding:1px 6px;border-radius:5px;background:var(--i
     <table>
       <tr><th>Move</th><td>Left stick or <kbd id="mvk">WASD</kbd>. You move in your hero's pattern.</td></tr>
       <tr><th>Walk to</th><td>Right-click a square (tap on touch).</td></tr>
-      <tr><th>Strike</th><td>Left-click an enemy (the cursor turns into a sword) to attack it: a sword hangs over it and you keep after it until it falls or you give another order. <kbd>Space</kbd> hits the best target in reach, or runs you in to the nearest one. Right-clicking an enemy attacks it too.</td></tr>
+      <tr><th>Strike</th><td>Left-click an enemy (the cursor turns into a sword) to attack it: a sword hangs over it and you keep after it until it falls or you give another order. Left-click the ground or press <kbd>Space</kbd> to hit the best target in reach, or run in to the nearest one. Right-click never attacks.</td></tr>
       <tr><th>Skill</th><td><kbd id="qk">Q</kbd> fires at the best target. With nobody in reach, gold squares let you use it to move.</td></tr>
       <tr><th>Ultimate</th><td><kbd>R</kbd> when the gold bar is full.</td></tr>
       <tr><th>Camera</th><td>Drag to turn, scroll or pinch to zoom.</td></tr>
@@ -897,14 +897,19 @@ function onTap(x,z){const p=S.player;if(S.phase!=='play'||!p.alive)return;
   if(!path)path=bfs(p,(a,b)=>Math.max(Math.abs(a-x),Math.abs(b-z))<=2,1200);
   if(path){p.path=path;const m=wpos(x,z);marker.position.set(m.x,tileY(x,z)+.05,m.z);marker.visible=true;marker.userData.t=performance.now()}}
 /* stick: pick the legal pattern move that best matches the pushed direction */
-function stickMove(){const p=S.player;if(!p||!p.alive||p.anim||p.busy>0||p.mt<1||p.pause>0||p.path.length)return;
+/* stick input always wins. A push cancels a click-walk or an attack chase at once: otherwise the chase takes its
+   next step the moment the current one ends and the stick never gets a free frame. The move itself waits only
+   for the current step or swing to finish. */
+function stickMove(){const p=S.player;if(!p||!p.alive)return;
   let jx=S.joy.x,jy=S.joy.y;if(!S.joy.on){jx=0;jy=0;for(const k of S.keys){jx+=KEYDIR[k][0];jy+=KEYDIR[k][1]}}
   const L=Math.hypot(jx,jy);if(L<.4)return;jx/=L;jy/=L;
+  p.chase=null;p.path=[];
+  if(p.anim||p.busy>0||p.mt<1||p.pause>0)return;
   const th=cam.theta,wx=jx*Math.cos(th)+jy*Math.sin(th),wz=-jx*Math.sin(th)+jy*Math.cos(th);
   /* a queen would otherwise fly to the far wall on every key press: the stick steps it one square at a time */
   let best=null,bs=.72;const cap=CLS[eff(p)].stick||99;
   for(const[x,z]of moves(p)){const dx=x-p.x,dz=z-p.z;if(Math.max(Math.abs(dx),Math.abs(dz))>cap)continue;const l=Math.hypot(dx,dz),d=(dx*wx+dz*wz)/l;const s=d+(d>.9?l*.03:0);if(s>bs){bs=s;best=[x,z]}}
-  if(best){p.chase=null;cancelAim();p.path=[best]}}
+  if(best){cancelAim();p.path=[best]}}
 const joy=$('#joy'),knob=$('#knob');let joyId=null;
 function joyMove(e){const r=joy.getBoundingClientRect();let x=(e.clientX-r.left-r.width/2)/(r.width/2),y=(e.clientY-r.top-r.height/2)/(r.height/2);const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}
   S.joy.x=x;S.joy.y=y;knob.style.transform=`translate(${x*36}px,${y*36}px)`}
@@ -1043,14 +1048,15 @@ function hoverCursor(){if(!hoverEv)return;const e=hoverEv;hoverEv=null;
 function attack(t){const p=S.player;if(S.phase!=='play'||!p.alive||p.anim)return;cancelAim();
   if(canHit(p,t)&&p.scd<=0&&p.busy<=0&&p.mt>=1){p.chase=t;strike(p,t);return}
   p.chase=t;p.repT=0;if(!canHit(p,t))p.path=[];marker.visible=false}
-/* mouse: right-click moves (or attacks an enemy under the cursor); left-click attacks the enemy under the cursor
-   and does nothing on empty ground. Touch and pen: tap walks, as before. */
+/* mouse: right-click only ever moves (on an enemy: walks up to it, no attack);
+   left-click only ever attacks: the enemy under the cursor, or with none, the best target in reach (else the nearest).
+   While aiming a skill, left-click a gold square casts it. Touch and pen: tap walks, as before. */
 function click(e){const hit=pickFoe(e.clientX,e.clientY);const foe=hit&&hit.u&&hit.u.team!==S.team?hit.u:null;
   if(e.pointerType!=='mouse'){if(hit)onTap(hit.x,hit.z);return}
-  if(e.button===2){if(foe)return attack(foe);cancelAim();if(hit)onTap(hit.x,hit.z);return}
+  if(e.button===2){cancelAim();if(hit)onTap(hit.x,hit.z);return}
   if(e.button!==0)return;
   if(S.aim){if(hit)onTap(hit.x,hit.z);return}
-  if(foe)attack(foe)}
+  if(foe)attack(foe);else pressStrike()}
 
 /* ---------- loop ---------- */
 function resize(){renderer.setSize(innerWidth,innerHeight,false);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()}
