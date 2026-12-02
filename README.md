@@ -16,8 +16,8 @@ Built with [three.js](https://threejs.org/), bundled inline. No build step and n
 - Every takedown also chips the fallen side's leader.
 - Respawns get slower as the match goes on.
 - At **13:00** the healthier leader wins.
-- The **Warrior** moves like a chess queen: any distance in all 8 directions until something blocks it.
-- **Promote:** the Warrior's ult. Fight as another hero (Tank, Rogue or Mage) for 12 seconds with its ult ready. When the promotion ends, your ult starts recharging from zero.
+- The **Warrior** is the pawn: 1 square straight (2 near your base), strikes the diagonals.
+- **Promote:** the Warrior's ult, as in chess. It becomes a **Queen** for 12 seconds: moves any distance in all 8 directions and strikes all 8 squares around it. The ult doesn't charge while promoted, so it recharges from zero afterwards.
 
 ## Controls
 

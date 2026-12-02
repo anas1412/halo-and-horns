@@ -320,15 +320,6 @@ kbd{font:700 12px var(--ui);padding:1px 6px;border-radius:5px;background:var(--i
   </div>
 </div>
 
-<div id="promo" class="ov" hidden>
-  <div class="card" role="dialog" aria-modal="true" aria-labelledby="promoT">
-    <div class="eyebrow">Ultimate</div>
-    <h1 id="promoT">Promote</h1>
-    <p class="sub">Fight as another hero for 12 seconds, with its ult ready.</p>
-    <div class="pick" id="promoPick"></div>
-    <button class="btn" id="promoNo" style="width:100%">Not now</button>
-  </div>
-</div>
 
 <div id="over" class="ov" hidden>
   <div class="card result" role="dialog" aria-modal="true" aria-labelledby="overT">
@@ -358,10 +349,13 @@ const W=24,H=16,HS=1.3;
 const ULT_K=.075,ULT_P=.3;
 const TIMECAP=780,TOLL=30;  // 13:00 time limit; respawns always on (6s, +1s per 20s of match time, max 30s)
 const CLS={
-  squire:{name:'Warrior',role:'Fighter',hp:270,dmg:64,cd:1.3,wind:.22,step:.24,q:5,qn:'Dash',rn:'Promote',reach:[.34,'1 sq'],mob:[1,'Any distance'],stick:1,
-    blurb:'Moves like a queen: any distance in all 8 directions until something blocks it. Strikes the 8 squares around it.',
-    qd:'Hop up to 3 squares in any direction, then cut every enemy on the 8 squares around you.',
-    rd:'Become a Tank, Rogue or Mage for 12 seconds, with its ult ready. An unspent borrowed ult is lost when it ends.'},
+  squire:{name:'Warrior',role:'Fighter',hp:270,dmg:64,cd:1.3,wind:.22,step:.24,q:5,qn:'Dash',rn:'Promote',reach:[.34,'1 sq'],mob:[.35,'Low'],
+    blurb:'Moves like a pawn: 1 square straight (2 near your base), strikes the four diagonals. Promotes to a Queen.',
+    qd:'Hop up to 2 squares diagonally, then cut every enemy on the diagonals around you.',
+    rd:'Promote to a Queen for 12 seconds: move any distance in all 8 directions and strike all 8 squares around you.'},
+  /* the Warrior's promoted form (not pickable): a chess queen. Its R is spent; the ult recharges once it ends */
+  queen:{name:'Queen',role:'Promoted',hp:270,dmg:64,cd:1.3,wind:.22,step:.24,q:5,qn:'Dash',rn:'Promoted',stick:1,
+    qd:'Hop up to 3 squares in any direction, then cut every enemy on the 8 squares around you.'},
   bulwark:{name:'Tank',role:'Tank',hp:440,dmg:46,cd:2.2,wind:.3,step:.32,q:7,qn:'Charge',rn:'Bastion',reach:[.34,'1 sq'],mob:[.7,'Medium'],
     blurb:'The wall. Slides up to 3 squares straight and strikes the four squares next to it.',
     qd:'Rush up to 3 squares straight. The first enemy you hit takes heavy damage and is shoved back.',
@@ -376,7 +370,7 @@ const CLS={
     rd:'A 6-square diagonal beam that hits everyone on the line.'},
   sovereign:{name:'Leader',hp:3000,dmg:80,cd:1.9,wind:.5,step:1}
 };
-const ICON={strike:'',squire:'<path d="M12 3V21M3 12H21M5.5 5.5L18.5 18.5M18.5 5.5L5.5 18.5"/>',bulwark:'<path d="M3 12H17M12 6L18 12L12 18"/><path d="M20 6V18"/>',
+const ICON={strike:'',squire:'<path d="M5 5L19 19M19 5L5 19"/>',queen:'<path d="M12 3V21M3 12H21M5.5 5.5L18.5 18.5M18.5 5.5L5.5 18.5"/>',bulwark:'<path d="M3 12H17M12 6L18 12L12 18"/><path d="M20 6V18"/>',
   vaulter:'<path d="M7 3V16H14"/><path d="M11 13L14 16L11 19"/>',seer:'<path d="M5 19L18 6"/><path d="M10 6H18V14"/>',
   ult:'<path d="M3 18H21"/><path d="M3 18L2 8L7.5 12L12 5L16.5 12L22 8L21 18"/>',promote:'<path d="M12 3L14.6 9H21L15.8 12.8L17.8 19L12 15.2L6.2 19L8.2 12.8L3 9H9.4Z"/>'};
 const ORTH=[[1,0],[-1,0],[0,1],[0,-1]],DIAG=[[1,1],[1,-1],[-1,1],[-1,-1]],
@@ -585,9 +579,12 @@ function buildHero(cls,team){
     const T=[[0,.5,-.14],[0,.38,-.32],[0,.3,-.5],[.04,.36,-.66],[.06,.48,-.74]];for(let i=0;i<T.length-1;i++)rod(T[i],T[i+1],.04-.007*i,m.dark);
     const tip=add(new THREE.OctahedronGeometry(.06),m.trim,.065,.53,-.76);tip.scale.set(.45,1.25,1)}
   /* class gear */
-  if(cls==='squire'){
+  if(cls==='squire'||cls==='queen'){
     add(new THREE.SphereGeometry(.155,20,12,0,Math.PI*2,0,Math.PI*.55),m.armor,0,1.02,-.01);
-    add(new THREE.BoxGeometry(.03,.07,.24),I?m.cloth:m.trim,0,1.17,-.03);eyes();
+    if(cls==='queen'){/* crown instead of the crest: a gold band with five glowing points */
+      add(new THREE.CylinderGeometry(.15,.145,.05,20),m.trim,0,1.15,-.01);
+      for(let k=0;k<5;k++){const a=k*Math.PI*2/5;add(new THREE.ConeGeometry(.024,.09,5),m.glow,Math.sin(a)*.14,1.21,Math.cos(a)*.14-.01)}}
+    else add(new THREE.BoxGeometry(.03,.07,.24),I?m.cloth:m.trim,0,1.17,-.03);eyes();
     const sw=grp(.33,.42,.08);sw.rotation.x=.4;
     add(new THREE.CylinderGeometry(.022,.022,.14,8),m.dark,0,0,0,sw);add(new THREE.BoxGeometry(.18,.03,.04),m.trim,0,.08,0,sw);
     add(new THREE.BoxGeometry(.06,.5,.016),m.steel,0,.35,0,sw);const tp=add(new THREE.ConeGeometry(.043,.09,4),m.steel,0,.645,0,sw);tp.rotation.y=Math.PI/4;tp.scale.z=.3;
@@ -666,16 +663,18 @@ const enemiesOf=u=>S.units.filter(o=>o.alive&&o.team!==u.team);
 
 /* ---------- movement patterns ---------- */
 const kPath=(x,z,dx,dz)=>{const sx=Math.sign(dx),sz=Math.sign(dz);return Math.abs(dx)===2?[[x+sx,z],[x+2*sx,z]]:[[x,z+sz],[x,z+2*sz]]};
+function nearBase(u,x,z){for(const[dx,dz]of[[0,0],...ALL8])if(inBase(u.team,x+dx,z+dz))return true;return false}
 function moves(u,x=u.x,z=u.z){const c=eff(u),r=[];
   const h0=M[x][z].h;const slide=(D,m)=>{for(const[dx,dz]of D)for(let i=1;i<=m;i++){const a=x+dx*i,b=z+dz*i;if(!walk(a,b)||occ(a,b,u)||M[a][b].h>h0)break;r.push([a,b])}};
-  if(c==='squire')slide(ALL8,Math.max(W,H));else if(c==='bulwark')slide(ORTH,3);else if(c==='seer')slide(DIAG,3);
+  if(c==='squire')slide(ORTH,nearBase(u,x,z)?2:1);else if(c==='queen')slide(ALL8,Math.max(W,H));else if(c==='bulwark')slide(ORTH,3);else if(c==='seer')slide(DIAG,3);
   else if(c==='vaulter')for(const[dx,dz]of KN){const a=x+dx,b=z+dz;if(walk(a,b)&&!occ(a,b,u)&&kPath(x,z,dx,dz).every(([p,q])=>walk(p,q)))r.push([a,b])}
   return r}
 function clearLine(x,z,t){const sx=Math.sign(t.x-x),sz=Math.sign(t.z-z),n=Math.max(Math.abs(t.x-x),Math.abs(t.z-z));
   for(let i=1;i<n;i++){const a=x+sx*i,b=z+sz*i;if(shotBlock(a,b)||unitAt(a,b))return false}return true}
 /* attack patterns: where each hero can strike from (x,z) */
 function canHitFrom(u,x,z,t){const c=eff(u),ax=Math.abs(t.x-x),az=Math.abs(t.z-z);
-  if(c==='squire')return Math.max(ax,az)===1;
+  if(c==='squire')return ax===1&&az===1;
+  if(c==='queen')return Math.max(ax,az)===1;
   if(c==='bulwark')return ax+az===1;
   if(c==='vaulter')return(ax===1&&az===2)||(ax===2&&az===1);
   if(c==='seer')return ax===az&&ax>=1&&ax<=3&&clearLine(x,z,t);
@@ -727,13 +726,13 @@ function deal(a,t,mult=1){if(!t.alive||S.phase!=='play'||t.team===a.team)return;
   if(a.isPlayer||t.isPlayer){floatAt(t,'-'+d,t.isPlayer?'#ff5a6e':'#ffd27a');S.shake=Math.min(.4,S.shake+(t.isPlayer?.28:.16));sfx(t.isPlayer?'hurt':'hit')}
   spark(t.root.position,tcol(a.team),.6);flash(t);
   if(!t.isKing){t.kick.set(t.x-a.x,0,t.z-a.z).normalize().multiplyScalar(.28);t.kickT=.16}
-  if(!a.isKing)a.ult=Math.min(100,a.ult+d*ULT_K);
+  gainUlt(a,d*ULT_K);
   if(t.hp<=0)die(t,a)}
 function die(t,a){t.alive=false;t.path=[];t.target=t.chase=null;t.busy=0;t.lbl.style.display='none';
   tween(450,(e,p)=>{t.root.scale.setScalar(HS*(1-p*.85));t.root.rotation.z=p*1.2}).then(()=>{if(!t.alive)t.root.visible=false});
   if(t.isKing){S.phase='ending';feed(`The ${LEADER[t.team]} has fallen.`);return gameOver(t.team!==S.team)}
   t.respawn=6+Math.min(24,S.time/20);
-  const k=S.units.find(u=>u.isKing&&u.team===t.team&&u.alive);if(k){k.hp-=TOLL;flash(k);if(k.hp<=0)return die(k,a)}S.score[a.team]++;if(a.isPlayer)S.mine++;if(!a.isKing)a.ult=Math.min(100,a.ult+20);
+  const k=S.units.find(u=>u.isKing&&u.team===t.team&&u.alive);if(k){k.hp-=TOLL;flash(k);if(k.hp<=0)return die(k,a)}S.score[a.team]++;if(a.isPlayer)S.mine++;gainUlt(a,20);
   if(t.isPlayer)sfx('down');
   logKill(a,t)}
 function respawn(u){const sp=SPAWN[u.team].find(([x,z])=>!occ(x,z,u))||SPAWN[u.team][0];
@@ -759,14 +758,14 @@ function strike(u,t){const c=eff(u),C=CLS[c];u.scd=C.cd;u.busy=C.wind+.18;u.path
 const INSTANT=(c,w)=>(c==='bulwark'&&w==='r');
 function options(u,w){const c=eff(u),r=[],h0=M[u.x][u.z].h;
   if(INSTANT(c,w))return[[u.x,u.z]];
-  if(c==='squire'&&w==='q')for(const[dx,dz]of ALL8)for(let i=1;i<=3;i++){const x=u.x+dx*i,z=u.z+dz*i;if(!walk(x,z)||occ(x,z,u)||M[x][z].h>h0)break;r.push([x,z])}
+  if((c==='squire'||c==='queen')&&w==='q')for(const[dx,dz]of c==='queen'?ALL8:DIAG)for(let i=1;i<=(c==='queen'?3:2);i++){const x=u.x+dx*i,z=u.z+dz*i;if(!walk(x,z)||occ(x,z,u)||M[x][z].h>h0)break;r.push([x,z])}
   if(c==='bulwark')for(const[dx,dz]of ORTH)for(let i=1;i<=3;i++){const x=u.x+dx*i,z=u.z+dz*i;if(!walk(x,z)||M[x][z].h>h0)break;r.push([x,z]);if(unitAt(x,z))break}
   if(c==='vaulter')for(const[dx,dz]of KN){const x=u.x+dx,z=u.z+dz;if(walk(x,z)&&!occ(x,z,u)&&kPath(u.x,u.z,dx,dz).every(([p,q])=>walk(p,q)))r.push([x,z])}
   if(c==='seer')for(const[dx,dz]of DIAG)for(let i=1;i<=(w==='r'?6:5);i++){const x=u.x+dx*i,z=u.z+dz*i;if(shotBlock(x,z))break;r.push([x,z])}
   return r}
 function plan(u,w,o){const c=eff(u),en=(x,z)=>{const t=inb(x,z)&&unitAt(x,z);return t&&t.team!==u.team?t:null};const P={hits:[],land:null,mult:1,end:null,push:null};
   const dir=o?[Math.sign(o[0]-u.x),Math.sign(o[1]-u.z)]:[0,0],h0=M[u.x][u.z].h;
-  if(c==='squire'&&w==='q'){P.land=o;ALL8.forEach(([dx,dz])=>{const t=en(o[0]+dx,o[1]+dz);t&&P.hits.push(t)});P.mult=1.3}
+  if((c==='squire'||c==='queen')&&w==='q'){P.land=o;(c==='queen'?ALL8:DIAG).forEach(([dx,dz])=>{const t=en(o[0]+dx,o[1]+dz);t&&P.hits.push(t)});P.mult=1.3}
   else if(c==='bulwark'&&w==='q'){let land=[u.x,u.z];const n=Math.max(Math.abs(o[0]-u.x),Math.abs(o[1]-u.z));
     for(let i=1;i<=n;i++){const x=u.x+dir[0]*i,z=u.z+dir[1]*i;if(!walk(x,z)||M[x][z].h>h0)break;const t=unitAt(x,z);if(t){if(t.team!==u.team){P.hits.push(t);P.push=[t,x+dir[0],z+dir[1]]}break}land=[x,z]}
     P.land=land;P.mult=1.4}
@@ -780,15 +779,16 @@ function plan(u,w,o){const c=eff(u),en=(x,z)=>{const t=inb(x,z)&&unitAt(x,z);ret
 function score(u,w,o){const P=plan(u,w,o);return P.hits.reduce((a,t)=>a+(t.isKing?.7:1)+(t.hp<t.max*.3?.3:0),0)}
 function bestOption(u,w){let best=null,bs=0;for(const o of options(u,w)){const s=score(u,w,o);if(s>bs){bs=s;best=o}}return best}
 async function cast(u,w,o){if(!u.alive||u.anim||u.busy>0)return;const c=eff(u);
-  if(w==='r'&&c==='squire'){promote(u,pickR(['bulwark','vaulter','seer']));return}
+  if(w==='r'&&c==='squire'){promote(u);return}
+  if(w==='r'&&c==='queen')return;
   const P=plan(u,w,o);if(w==='q')u.cq=CLS[c].q;else u.ult=0;u.path=[];u.chase=null;
   if(u.isPlayer){feed(w==='q'?CLS[c].qn:CLS[c].rn);sfx(w==='r'?'ult':'swing')}
   if(P.land&&(P.land[0]!==u.x||P.land[1]!==u.z)){u.anim=true;const A=u.root.position.clone(),B=wpos(...P.land);faceTo(u,B);
-    const jump=c==='vaulter'||c==='squire',dist=A.distanceTo(B);u.x=P.land[0];u.z=P.land[1];u.from=[u.x,u.z];u.mt=1;
+    const jump=c==='vaulter'||c==='squire'||c==='queen',dist=A.distanceTo(B);u.x=P.land[0];u.z=P.land[1];u.from=[u.x,u.z];u.mt=1;
     await tween(jump?(c==='vaulter'?380:260):90+dist*70,(e,p)=>{u.root.position.lerpVectors(A,B,jump?e:p);u.root.position.y=A.y+(B.y-A.y)*p+(jump?Math.sin(p*Math.PI)*(c==='vaulter'?1.5:.7):0)});
     u.root.position.copy(B);u.anim=false;if(!u.alive)return;shock(B,jump?2.5:1.5,tcol(u.team))}
   const fxc=w==='r'?0xf0b43a:tcol(u.team);
-  if(c==='squire'||c==='vaulter')release(u);
+  if(c==='squire'||c==='queen'||c==='vaulter')release(u);
   if(c==='bulwark'){if(w==='r')shock(u.root.position,5,fxc);else release(u)}
   if(c==='seer'){const B=wpos(...P.end);faceTo(u,B);release(u);
     if(w==='r')beam(u.root.position,B,fxc);
@@ -796,11 +796,12 @@ async function cast(u,w,o){if(!u.alive||u.anim||u.busy>0)return;const c=eff(u);
       const v=unitAt(...sq);if(v&&v.team!==u.team)deal(u,v,P.mult);else if(u.isPlayer&&P.hits[0])floatAt(P.hits[0],'Miss','#e8e4ef');return}}
   for(const t of P.hits)deal(u,t,P.mult);
   if(P.push){const[t,x,z]=P.push;if(t.alive&&walk(x,z)&&!occ(x,z,t)&&M[x][z].h<=M[t.x][t.z].h){t.from=[t.x,t.z];t.x=x;t.z=z;t.mt=0;t.mdur=.15;t.path=[];t.busy=Math.max(t.busy,.5)}}}
-function promote(u,cls){u.promo={cls,t:12};rebuild(u);u.ult=100;shock(u.root.position,2.2,0xf0b43a);spark(u.root.position,0xf0b43a,1.4);
-  if(u.isPlayer){feed(`Promoted to ${CLS[cls].name}. Ult ready.`);sfx('ult')}}
-/* the ult granted by Promote belongs to the borrowed hero: whatever is left of it ends with the promotion,
-   so Promote recharges from zero instead of being ready again the moment the promotion fades */
-function endPromo(u,msg){u.promo=null;u.ult=0;rebuild(u);if(u.isPlayer){if(msg)feed(msg);if(S.player===u)setIcons()}}
+/* Promote: the pawn becomes a Queen for 12s, like chess. The ult is spent (0) and does not charge while
+   promoted (gainUlt), so when the Queen fades the bar starts its cooldown from zero instead of being ready again. */
+function promote(u){u.promo={cls:'queen',t:12};u.ult=0;u.chase=null;u.path=[];rebuild(u);shock(u.root.position,2.2,0xf0b43a);spark(u.root.position,0xf0b43a,1.4);
+  if(u.isPlayer){feed('Promoted to Queen');sfx('ult');setIcons()}}
+function endPromo(u,msg){u.promo=null;u.path=[];rebuild(u);if(u.isPlayer){if(msg)feed(msg);setIcons()}}
+const gainUlt=(u,n)=>{if(!u.isKing&&!u.promo)u.ult=Math.min(100,u.ult+n)};
 
 /* ---------- AI ---------- */
 function botThink(u){
@@ -809,7 +810,7 @@ function botThink(u){
   if(u.retreat){if(inBase(u.team,u.x,u.z)&&(u.hp>=u.max*.9||threat))u.retreat=false;else{u.target=null;
     if(!inBase(u.team,u.x,u.z)&&!u.path.length){const p=bfs(u,(x,z)=>inBase(u.team,x,z),900);if(p)u.path=p}return}}
   const c=eff(u);
-  if(u.ult>=100){if(c==='squire'){if(enemiesOf(u).some(e=>cheb(u,e)<=3))cast(u,'r')}else{const o=bestOption(u,'r');if(o)cast(u,'r',o)}}
+  if(u.ult>=100&&c!=='queen'){if(c==='squire'){if(enemiesOf(u).some(e=>cheb(u,e)<=3))cast(u,'r')}else{const o=bestOption(u,'r');if(o)cast(u,'r',o)}}
   if(u.cq<=0&&!u.anim&&u.busy<=0){const o=bestOption(u,'q');if(o)cast(u,'q',o)}
   const foes=enemiesOf(u).filter(e=>!e.isKing&&cheb(u,e)<=6).sort((a,b)=>cheb(u,a)-cheb(u,b));
   const t=foes[0]||enemiesOf(u).find(e=>e.isKing);if(!t)return;u.target=t;
@@ -821,7 +822,7 @@ function update(u,dt){
   if(!u.alive){if(!u.isKing){u.respawn-=dt;if(u.respawn<=0)respawn(u)}return}
   u.scd=Math.max(0,u.scd-dt);if(u.kickT>0)u.kickT-=dt;if(u.busy>0)u.busy-=dt;
   if(u.isKing){if(u.scd<=0&&u.busy<=0){const t=enemiesOf(u).filter(e=>canHit(u,e)).sort((a,b)=>cheb(u,a)-cheb(u,b)||a.hp-b.hp)[0];if(t){strike(u,t);if(t.isPlayer&&!u._warned){u._warned=1;feed(`You are inside their castle: the ${LEADER[u.team]} fires at you`)}}}return}
-  u.cq=Math.max(0,u.cq-dt);u.ult=Math.min(100,u.ult+dt*ULT_P);
+  u.cq=Math.max(0,u.cq-dt);gainUlt(u,dt*ULT_P);
   if(u.promo){u.promo.t-=dt;if(u.promo.t<=0)endPromo(u,'Promotion faded')}
   if(inBase(u.team,u.x,u.z)&&!enemiesOf(u).some(e=>!e.isKing&&cheb(u,e)<=3))u.hp=Math.min(u.max,u.hp+u.max*.06*dt);
   if(u.anim||u.busy>0)return;
@@ -858,7 +859,8 @@ function showMoves(){clearHL();const p=S.player;if(!p.alive||p.anim)return;for(c
 function cancelAim(){S.aim=null;S.aimMap=null;clearHL()}
 function pressSkill(w){const p=S.player;if(S.phase!=='play'||!p.alive||p.anim||p.busy>0)return;
   if(w==='q'&&p.cq>0)return;if(w==='r'&&p.ult<100)return;const c=eff(p);
-  if(w==='r'&&c==='squire'){openPromo();return}
+  if(w==='r'&&c==='queen')return;
+  if(w==='r'&&c==='squire'){cancelAim();cast(p,'r');return}
   if(INSTANT(c,w)){cancelAim();cast(p,w,[p.x,p.z]);return}
   if(S.aim===w){cancelAim();return}
   const o=bestOption(p,w);if(o){cancelAim();cast(p,w,o);return}
@@ -886,7 +888,7 @@ function sniffLayout(e){if(LAY||!e.code||e.key.length!==1)return;const k=e.key.t
   if((e.code==='KeyW'&&k==='z')||(e.code==='KeyQ'&&k==='a')||(e.code==='KeyA'&&k==='q'))applyLayout(c=>AZERTY[c]);
   else if((e.code==='KeyW'&&k==='w')||(e.code==='KeyQ'&&k==='q'))applyLayout(c=>c.slice(3).toLowerCase())}
 addEventListener('keydown',e=>{sniffLayout(e);const c=e.code;if(KEYDIR[c]){S.keys.add(c);e.preventDefault();return}if(e.repeat)return;
-  if(c==='Space'||c==='KeyF'){e.preventDefault();pressStrike()}else if(c==='KeyQ'||c==='KeyE')pressSkill('q');else if(c==='KeyR')pressSkill('r');else if(c==='Escape'){if(!$('#how').hidden)$('#how').hidden=true;else if(!$('#promo').hidden)$('#promo').hidden=true;else cancelAim()}});
+  if(c==='Space'||c==='KeyF'){e.preventDefault();pressStrike()}else if(c==='KeyQ'||c==='KeyE')pressSkill('q');else if(c==='KeyR')pressSkill('r');else if(c==='Escape'){if(!$('#how').hidden)$('#how').hidden=true;else cancelAim()}});
 addEventListener('keyup',e=>S.keys.delete(e.code));
 addEventListener('blur',()=>S.keys.clear());
 function onTap(x,z){const p=S.player;if(S.phase!=='play'||!p.alive)return;
@@ -920,7 +922,7 @@ joy.addEventListener('pointerup',joyEnd);joy.addEventListener('pointercancel',jo
 
 /* ---------- menu & match ---------- */
 const HEROES=['squire','bulwark','vaulter','seer'];
-const PAT={squire:{mv:[ALL8,3],st:[ALL8,1]},bulwark:{mv:[ORTH,3],st:[ORTH,1]},vaulter:{mv:[KN,1],st:[KN,1]},seer:{mv:[DIAG,3],st:[DIAG,3]}};
+const PAT={squire:{mv:[ORTH,1],st:[DIAG,1]},bulwark:{mv:[ORTH,3],st:[ORTH,1]},vaulter:{mv:[KN,1],st:[KN,1]},seer:{mv:[DIAG,3],st:[DIAG,3]}};
 const box=st=>({get(k){try{return st().getItem('hh.'+k)}catch(e){return null}},set(k,v){try{st().setItem('hh.'+k,v)}catch(e){}}});
 const store=box(()=>localStorage),sess=box(()=>sessionStorage);
 {const t=store.get('team'),c=store.get('cls');if(t==='ivory'||t==='obsidian')S.team=t;S.cls=HEROES.includes(c)?c:'squire'}
@@ -963,16 +965,10 @@ function renderMenu(){const C=CLS[S.cls];document.body.dataset.faction=S.team;
 renderMenu();
 $('#howBtn').onclick=()=>{$('#how').hidden=false;$('#howClose').focus()};
 $('#howClose').onclick=()=>{$('#how').hidden=true};
-function openPromo(){const p=S.player,bx=$('#promoPick');bx.innerHTML='';
-  for(const k of['bulwark','vaulter','seer']){const b=document.createElement('button');b.className='hero';
-    b.innerHTML=`<img alt="" src="${pic(k,p.team)}"><span><b>${CLS[k].name}</b><small>${CLS[k].role}</small></span>`;
-    b.onclick=()=>{$('#promo').hidden=true;if(p.alive&&p.ult>=100)promote(p,k)};bx.appendChild(b)}
-  $('#promo').hidden=false}
-$('#promoNo').onclick=()=>{$('#promo').hidden=true};
 $('#again').onclick=()=>{sess.set('auto','1');location.reload()};
 $('#change').onclick=()=>location.reload();
 const cam={theta:.7,phi:.92,dist:30,target:new V3()};
-function setIcons(){const c=eff(S.player);$('#iQ').innerHTML=ICON[c];$('#iR').innerHTML=c==='squire'?ICON.promote:ICON.ult;$('#nQ').textContent=CLS[c].qn;$('#nR').textContent=CLS[c].rn;$('#mePic').src=pic(c,S.player.team)}
+function setIcons(){const c=eff(S.player);$('#iQ').innerHTML=ICON[c];$('#iR').innerHTML=c==='squire'||c==='queen'?ICON.promote:ICON.ult;$('#nQ').textContent=CLS[c].qn;$('#nR').textContent=CLS[c].rn;$('#mePic').src=pic(c,S.player.team)}
 function startMatch(){$('#menu').hidden=true;$('#hud').hidden=false;document.body.dataset.faction=S.team;
   for(const t of['ivory','obsidian'])spawnUnit('sovereign',t,...KING[t]);
   const all=HEROES;
@@ -983,7 +979,7 @@ $('#go').onclick=startMatch;
 function timeUp(){S.phase='ending';const k=t=>S.units.find(u=>u.isKing&&u.team===t);
   const a=k(S.team).hp/k(S.team).max,b=k(other(S.team)).hp/k(other(S.team)).max;
   const win=a!==b?a>b:S.score[S.team]>=S.score[other(S.team)];feed('Time. The healthier leader wins');gameOver(win,true)}
-function gameOver(win,timed){cancelAim();$('#promo').hidden=true;
+function gameOver(win,timed){cancelAim();
   const m=Math.floor(S.time/60),s=String(Math.floor(S.time%60)).padStart(2,'0'),mine=LEADER[S.team],theirs=LEADER[other(S.team)];
   $('#over .card').className='card result '+(win?'win':'lose');
   $('#overE').textContent=timed?'Time ran out':`Match over · ${m}:${s}`;
