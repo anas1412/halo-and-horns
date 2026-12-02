@@ -29,7 +29,7 @@ All tokens live on `:root` in `index.html`.
 | `--angel` / `--angel-2` | `#5aa9ff` / `#bfe1ff` | Angels: main / light |
 | `--demon` / `--demon-2` | `#ff5a2e` / `#ffb08a` | Demons: main / light |
 | `--hp` | `#4fd187` | Your health |
-| `--danger` | `#ff5468` | Endgame clock, incoming-hit squares |
+| `--danger` | `#ff5468` | Clock in the last minute, incoming-hit squares |
 | `--fx`, `--fx-2`, `--fx-glow` | angel or demon set | The selected faction, set by `body[data-faction]` |
 
 The 3D colors mirror these in `TEAMC` (JS): `ivory → 0x5aa9ff`, `obsidian → 0xff5a2e`. Change both together.
@@ -81,7 +81,7 @@ Numbers that change (scores, HP, timers) use `font-variant-numeric: tabular-nums
 ### HUD (`#hud`)
 | Component | Spec |
 | --- | --- |
-| **Scoreboard** (top centre) | Team name with a colour pip, the leader's health bar (8px, faction gradient), the leader's name, takedowns per team in team colours, and the clock. The clock turns `--danger` in the Endgame. |
+| **Scoreboard** (top centre) | Team name with a colour pip, the leader's health bar (8px, faction gradient), the leader's name, takedowns per team in team colours, and the clock. The clock counts down the 13:00 limit and turns `--danger` in the last minute. |
 | **Player panel** (top left) | Hero portrait + name (+ promotion timer in gold) + HP bar 14px + ult bar 12px. The ult bar glows gold when ready. |
 | **Minimap** (top right) | Portrait orientation, your base at the bottom. Team dots in faction colours; you are gold with a white ring. |
 | **Announcer** (`#feed`) | A centred pill under the scoreboard. One message, fades after 2.6s. For match events and your own actions only. |

@@ -15,7 +15,6 @@ Built with [three.js](https://threejs.org/), bundled inline. No build step and n
 - Each leader fires on any enemy inside its castle walls, so break in with care.
 - Every takedown also chips the fallen side's leader.
 - Respawns get slower as the match goes on.
-- At **9:00** the Endgame starts and the fallen stay down.
 - At **13:00** the healthier leader wins.
 - **Promote:** fight as another hero (Tank, Rogue or Mage) for 12 seconds with your ult ready.
 
@@ -25,8 +24,9 @@ Built with [three.js](https://threejs.org/), bundled inline. No build step and n
 | --- | --- | --- |
 | Move | WASD (your hero's movement pattern) | Left stick |
 | Walk to a spot | Right-click the ground | Tap the ground |
-| Strike | Space: hits the best target in reach, or runs in to the nearest one | Strike button |
-| Skill | Q: fires at the best target. With nobody in reach, gold squares let you use it to move | Skill button |
+| Attack an enemy | Left-click (or right-click) it | Tap it to walk there, then Strike |
+| Strike | Space or left-click the ground: hits the best target in reach, or runs in to the nearest one | Strike button |
+| Skill | Q: fires at the best target. With nobody in reach, left-click a gold square to use it to move | Skill button |
 | Ultimate | R | Ult button |
 
 Red squares warn of an incoming hit: step off them to dodge.
