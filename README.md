@@ -31,6 +31,10 @@ Built with [three.js](https://threejs.org/), bundled inline. No build step and n
 
 Red squares warn of an incoming hit: step off them to dodge.
 
+## Design
+
+The look of the game (UI tokens, components, the angel and demon character art direction, and the two-realm map) is specified in [design-system.md](design-system.md). Change it there first, then in `index.html`.
+
 ## Deploy
 
 The site is a static `index.html`. Vercel deploys it as-is from `main` with no build settings.
@@ -38,4 +42,4 @@ The site is a static `index.html`. Vercel deploys it as-is from `main` with no b
 ## Notes
 
 - The only external request is Google Fonts (Cinzel, Barlow Semi Condensed). Without a network the game falls back to system fonts.
-- Light and dark themes follow your system setting.
+- The interface is always dark: it sits over a lit 3D board. Your side and hero are remembered between visits.
