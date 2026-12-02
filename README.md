@@ -1,0 +1,41 @@
+# Sovereign Grounds
+
+A 5v5 browser arena game in a single HTML file. Each side guards one Sovereign. Break through the enemy lines and bring theirs down.
+
+Built with [three.js](https://threejs.org/), bundled inline. No build step and no server: open `index.html` and play.
+
+## Play
+
+- **Online:** hosted on Vercel (link in the repo's About section).
+- **Offline:** download `index.html` and open it in any modern browser. Works on desktop and touch devices.
+
+## How it works
+
+- Pick a side, **Ivory Order** or **Obsidian Pact**, and a hero.
+- Each Sovereign fires on any enemy inside its castle walls, so break in with care.
+- Every takedown also chips the fallen side's Sovereign.
+- Respawns get slower as the match goes on.
+- At **9:00** the Endgame starts and the fallen stay down.
+- At **13:00** the healthier Sovereign wins.
+- **Promote:** fight as another hero (Bulwark, Vaulter or Seer) for 12 seconds with your ult ready.
+
+## Controls
+
+| Action | Keyboard / mouse | Touch |
+| --- | --- | --- |
+| Move | WASD (your hero's movement pattern) | Left stick |
+| Walk to a spot | Right-click the ground | Tap the ground |
+| Strike | Space: hits the best target in reach, or runs in to the nearest one | Strike button |
+| Skill | Q: fires at the best target. With nobody in reach, gold squares let you use it to move | Skill button |
+| Ultimate | R | Ult button |
+
+Red squares warn of an incoming hit: step off them to dodge.
+
+## Deploy
+
+The site is a static `index.html`. Vercel deploys it as-is from `main` with no build settings.
+
+## Notes
+
+- The only external request is Google Fonts (Cinzel, Barlow Semi Condensed). Without a network the game falls back to system fonts.
+- Light and dark themes follow your system setting.
