@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>Sovereign Grounds</title>
+<title>Halo &amp; Horns</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Barlow+Semi+Condensed:wght@400;600;700&display=swap">
 <style>
 :root{
@@ -133,14 +133,14 @@ body{background:var(--bg);color:var(--text);font-family:"Barlow Semi Condensed",
 
 <div id="menu" class="ov">
   <div class="card">
-    <h1>Sovereign Grounds</h1>
-    <p class="sub">5 versus 5. Each side guards one Sovereign. Break through and bring theirs down.</p>
+    <h1>Halo &amp; Horns</h1>
+    <p class="sub">5 versus 5. Angels guard their Archangel, Demons their Demon Lord. Break through and bring theirs down.</p>
     <h2>Side</h2>
     <div class="seg"><button data-t="ivory" class="on">Angels</button><button data-t="obsidian">Demons</button></div>
     <h2>Hero</h2>
     <div class="classes" id="classes"></div>
     <button class="go" id="go">Start match</button>
-    <p class="help">Left stick (or <span id="mvk">WASD</span>) moves you by your hero's pattern. Tap or right-click the ground to walk somewhere. Strike (Space) hits the best target in reach, or runs you in to hit the nearest one. <span id="qk">Q</span> fires your skill at the best target in one press. With nobody in reach it shows gold squares so you can use it to move.<span id="qk2" hidden></span> Red squares warn of an incoming hit: step off to dodge. Each Sovereign fires on any enemy inside its castle walls, so break in with care. Every takedown also chips the fallen side's Sovereign. Respawns get slower as the match goes on. At 9:00 the Endgame starts and the fallen stay down. At 13:00 the healthier Sovereign wins.</p>
+    <p class="help">Left stick (or <span id="mvk">WASD</span>) moves you by your hero's pattern. Tap or right-click the ground to walk somewhere. Strike (Space) hits the best target in reach, or runs you in to hit the nearest one. <span id="qk">Q</span> fires your skill at the best target in one press. With nobody in reach it shows gold squares so you can use it to move.<span id="qk2" hidden></span> Red squares warn of an incoming hit: step off to dodge. Each leader fires on any enemy inside its castle walls, so break in with care. Every takedown also chips the fallen side's leader. Respawns get slower as the match goes on. At 9:00 the Endgame starts and the fallen stay down. At 13:00 the healthier leader wins.</p>
   </div>
 </div>
 
@@ -178,7 +178,7 @@ const CLS={
   bulwark:{name:'Tank',hp:440,dmg:46,cd:2.2,wind:.3,step:.32,q:7,qn:'Charge',rn:'Bastion',desc:'Slides up to 3 straight. Strikes 1 square ahead. Charge rams and shoves foes back. Ult: blast along its cross.'},
   vaulter:{name:'Rogue',hp:300,dmg:56,cd:2.2,wind:.25,step:.27,q:6,qn:'Vault',rn:'Trample',desc:'Jumps in an L, the only hero who climbs. Strikes L squares. Vault: leap and strike L squares from the landing.'},
   seer:{name:'Mage',hp:230,dmg:54,cd:1.8,wind:.3,step:.28,q:4.5,qn:'Bolt',rn:'Pierce',desc:'Glides up to 3 diagonally. Fires along diagonals, range 3. Ult: a 6-square beam through everyone.'},
-  sovereign:{name:'Sovereign',hp:3000,dmg:80,cd:1.9,wind:.5,step:1}
+  sovereign:{name:'Leader',hp:3000,dmg:80,cd:1.9,wind:.5,step:1}
 };
 const ICON={strike:'',squire:'<path d="M5 5L19 19M19 5L5 19"/>',bulwark:'<path d="M3 12H17M12 6L18 12L12 18"/><path d="M20 6V18"/>',
   vaulter:'<path d="M7 3V16H14"/><path d="M11 13L14 16L11 19"/>',seer:'<path d="M5 19L18 6"/><path d="M10 6H18V14"/>',
@@ -188,6 +188,7 @@ KN=[[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]],ALL8=ORTH.concat(DI
 const S={team:'ivory',cls:'vaulter',units:[],phase:'menu',time:0,score:{ivory:0,obsidian:0},player:null,aim:null,aimMap:null,aimT:0,shake:0,joy:{x:0,y:0,on:false},keys:new Set()};
 const other=t=>t==='ivory'?'obsidian':'ivory';
 const TNAME={ivory:'Angel',obsidian:'Demon'};
+const LEADER={ivory:'Archangel',obsidian:'Demon Lord'};
 const pickR=a=>a[Math.random()*a.length|0];
 
 /* ---------- map ---------- */
@@ -250,7 +251,7 @@ for(let x=0;x<W;x++)for(let z=0;z<H;z++){const t=M[x][z],p=wpos(x,z);let mesh;
 }
 const slab=new THREE.Mesh(new THREE.BoxGeometry(W+6,1,H+6),MAT.dirt);slab.position.y=-1.5;scene.add(slab);
 const sea=new THREE.Mesh(new THREE.PlaneGeometry(200,200),MAT.water);sea.rotation.x=-Math.PI/2;sea.position.y=-1.1;scene.add(sea);
-// banners over each Sovereign
+// banners over each leader
 for(const t of['ivory','obsidian']){const p=wpos(...KING[t]),col=t==='ivory'?0x4b9dff:0xff3d63;
   for(const dz of[-1.4,1.4]){const pole=new THREE.Mesh(new THREE.CylinderGeometry(.04,.04,3.2,8),new MSM({color:0x3a3742}));pole.position.set(p.x,1.6,p.z+dz);pole.castShadow=true;scene.add(pole);
     const fl=new THREE.Mesh(new THREE.BoxGeometry(.04,1.1,.7),new MSM({color:col,emissive:col,emissiveIntensity:.25}));fl.position.set(p.x,2.55,p.z+dz+(dz<0?.37:-.37));fl.castShadow=true;scene.add(fl)}}
@@ -330,7 +331,7 @@ function buildHero(cls,team){
 /* ---------- units ---------- */
 const labels=$('#labels');let uid=0;
 const eff=u=>u.promo?u.promo.cls:u.cls;
-const uname=u=>u.isPlayer?'You':(u.isKing?`${TNAME[u.team]} Sovereign`:'');
+const uname=u=>u.isPlayer?'You':(u.isKing?LEADER[u.team]:'');
 function spawnUnit(cls,team,x,z,player=false){
   const root=new THREE.Group();root.position.copy(wpos(x,z));root.rotation.y=team==='ivory'?Math.PI/2:-Math.PI/2;root.scale.setScalar(HS);
   const body=buildHero(cls,team);root.add(body);scene.add(root);
@@ -420,11 +421,11 @@ function deal(a,t,mult=1){if(!t.alive||S.phase!=='play'||t.team===a.team)return;
   if(t.hp<=0)die(t,a)}
 function die(t,a){t.alive=false;t.path=[];t.target=t.chase=null;t.busy=0;t.lbl.style.display='none';
   tween(450,(e,p)=>{t.root.scale.setScalar(HS*(1-p*.85));t.root.rotation.z=p*1.2}).then(()=>{if(!t.alive)t.root.visible=false});
-  if(t.isKing){S.phase='ending';feed(`${TNAME[t.team]} Sovereign has fallen.`);return gameOver(t.team!==S.team)}
+  if(t.isKing){S.phase='ending';feed(`The ${LEADER[t.team]} has fallen.`);return gameOver(t.team!==S.team)}
   t.respawn=S.time>=ENDGAME?Infinity:6+Math.min(24,S.time/20);
   const k=S.units.find(u=>u.isKing&&u.team===t.team&&u.alive);if(k){k.hp-=TOLL;flash(k);if(k.hp<=0)return die(k,a)}S.score[a.team]++;if(!a.isKing)a.ult=Math.min(100,a.ult+20);
   if(t.isPlayer)sfx('down');
-  if(a.isPlayer||t.isPlayer||Math.random()<.5)feed(`${a.isPlayer?'You':TNAME[a.team]+' '+CLS[eff(a)].name} took down ${t.isPlayer?'you':TNAME[t.team]+' '+CLS[eff(t)].name}`)}
+  if(a.isPlayer||t.isPlayer||Math.random()<.5)feed(`${a.isPlayer?'You':a.isKing?'The '+LEADER[a.team]:TNAME[a.team]+' '+CLS[eff(a)].name} took down ${t.isPlayer?'you':TNAME[t.team]+' '+CLS[eff(t)].name}`)}
 function respawn(u){const sp=SPAWN[u.team].find(([x,z])=>!occ(x,z,u))||SPAWN[u.team][0];
   u.x=sp[0];u.z=sp[1];u.from=[u.x,u.z];u.mt=1;u.path=[];u.hp=u.max;u.alive=true;u.anim=false;u.busy=0;u.target=u.chase=null;u.retreat=false;
   if(u.promo){u.promo=null;rebuild(u)}u.root.visible=true;u.root.scale.setScalar(HS);u.root.rotation.z=0;u.root.position.copy(wpos(u.x,u.z));u.lbl.style.display=''}
@@ -506,7 +507,7 @@ function botThink(u){
 function update(u,dt){
   if(!u.alive){if(!u.isKing){u.respawn-=dt;if(u.respawn<=0)respawn(u)}return}
   u.scd=Math.max(0,u.scd-dt);if(u.kickT>0)u.kickT-=dt;if(u.busy>0)u.busy-=dt;
-  if(u.isKing){if(u.scd<=0&&u.busy<=0){const t=enemiesOf(u).filter(e=>canHit(u,e)).sort((a,b)=>cheb(u,a)-cheb(u,b)||a.hp-b.hp)[0];if(t){strike(u,t);if(t.isPlayer&&!u._warned){u._warned=1;feed('You are inside their castle: the Sovereign fires at you')}}}return}
+  if(u.isKing){if(u.scd<=0&&u.busy<=0){const t=enemiesOf(u).filter(e=>canHit(u,e)).sort((a,b)=>cheb(u,a)-cheb(u,b)||a.hp-b.hp)[0];if(t){strike(u,t);if(t.isPlayer&&!u._warned){u._warned=1;feed(`You are inside their castle: the ${LEADER[u.team]} fires at you`)}}}return}
   u.cq=Math.max(0,u.cq-dt);u.ult=Math.min(100,u.ult+dt*ULT_P);
   if(u.promo){u.promo.t-=dt;if(u.promo.t<=0){u.promo=null;rebuild(u);if(u.isPlayer)feed('Promotion faded')}}
   if(inBase(u.team,u.x,u.z)&&!enemiesOf(u).some(e=>!e.isKing&&cheb(u,e)<=3))u.hp=Math.min(u.max,u.hp+u.max*.06*dt);
@@ -606,14 +607,14 @@ $('#go').onclick=()=>{$('#menu').hidden=true;$('#hud').hidden=false;
   const all=['squire','bulwark','vaulter','seer'];
   for(const t of['ivory','obsidian']){let roster=t===S.team?[S.cls,...all.filter(c=>c!==S.cls)]:all.slice();roster.push(pickR(all));
     roster.forEach((c,i)=>{const u=spawnUnit(c,t,...SPAWN[t][i],t===S.team&&i===0);if(u.isPlayer)S.player=u})}
-  buildMini();setIcons();cam.theta=S.team==='ivory'?-Math.PI/2:Math.PI/2;cam.dist=innerWidth<640?13:11.5;S.phase='play';feed('Cross the river. Bring down their Sovereign.')};
+  buildMini();setIcons();cam.theta=S.team==='ivory'?-Math.PI/2:Math.PI/2;cam.dist=innerWidth<640?13:11.5;S.phase='play';feed(`Cross the river. Bring down the ${LEADER[other(S.team)]}.`)};
 function timeUp(){S.phase='ending';const k=t=>S.units.find(u=>u.isKing&&u.team===t);
   const a=k(S.team).hp/k(S.team).max,b=k(other(S.team)).hp/k(other(S.team)).max;
-  const win=a!==b?a>b:S.score[S.team]>=S.score[other(S.team)];feed('Time. The healthier Sovereign wins');gameOver(win,true)}
+  const win=a!==b?a>b:S.score[S.team]>=S.score[other(S.team)];feed('Time. The healthier leader wins');gameOver(win,true)}
 function gameOver(win,timed){cancelAim();
   $('#overT').textContent=win?'Victory':'Defeat';
   const m=Math.floor(S.time/60),s=String(Math.floor(S.time%60)).padStart(2,'0');
-  $('#overS').textContent=timed?`Time ran out at 13:00. ${win?'Your':'Their'} Sovereign held more health. Takedowns ${S.score[S.team]} to ${S.score[other(S.team)]}.`:win?`Their Sovereign fell at ${m}:${s}. Takedowns ${S.score[S.team]} to ${S.score[other(S.team)]}.`:`Your Sovereign fell at ${m}:${s}. Takedowns ${S.score[S.team]} to ${S.score[other(S.team)]}. Run it back.`;
+  $('#overS').textContent=timed?`Time ran out at 13:00. ${win?'Your '+LEADER[S.team]:'The '+LEADER[other(S.team)]} held more health. Takedowns ${S.score[S.team]} to ${S.score[other(S.team)]}.`:win?`The ${LEADER[other(S.team)]} fell at ${m}:${s}. Takedowns ${S.score[S.team]} to ${S.score[other(S.team)]}.`:`Your ${LEADER[S.team]} fell at ${m}:${s}. Takedowns ${S.score[S.team]} to ${S.score[other(S.team)]}. Run it back.`;
   setTimeout(()=>{S.phase='over';$('#over').hidden=false},800)}
 
 function hud(){const p=S.player;if(!p)return;
@@ -660,7 +661,7 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.1,(now-last)/1
   for(let i=tweens.length-1;i>=0;i--){const t=tweens[i],p=Math.min(1,(now-t.t0)/t.dur);t.fn(ease(p),p);if(p>=1){tweens.splice(i,1);t.res()}}
   if(S.phase==='play'){const was=S.time;S.time+=dt;
     if(was<ENDGAME-60&&S.time>=ENDGAME-60)feed('Endgame in 1 minute: after that, the fallen stay down');
-    if(was<TIMECAP-60&&S.time>=TIMECAP-60)feed('1 minute left: the healthier Sovereign wins at time');
+    if(was<TIMECAP-60&&S.time>=TIMECAP-60)feed('1 minute left: the healthier leader wins at time');
     if(was<ENDGAME&&S.time>=ENDGAME){feed('Endgame: no more respawns');S.shake=.3;sfx('ult')}
     if(S.time>=TIMECAP)return timeUp();
     for(const u of S.units)update(u,dt);stickMove();
