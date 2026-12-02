@@ -560,8 +560,8 @@ function buildHero(cls,team){
   /* faction: feathered wings + halo, or bat wings + horns + tail */
   const ws=lead?1.05:cls==='bulwark'?.9:.8,wings=[];
   for(const s of[-1,1]){const w=grp(s*.08,.86,-.17);w.userData={s,base:I?.85:.55};w.rotation.y=s*w.userData.base;wings.push(w);
-    if(I){[[.66,.95],[.64,.76],[.6,.57],[.54,.38],[.46,.2],[.38,.02],[.3,-.16]].forEach(([l,a],i)=>{l*=ws;const geo=new THREE.BoxGeometry(l,.16*ws,.02);geo.translate(s*l/2,0,0);
-        const f=add(geo,i?m.wing:m.trim,0,-i*.012*ws,-i*.006,w);f.rotation.z=s*a;f.scale.y=1-i*.06});
+    if(I){[[.66,.95],[.64,.76],[.6,.57],[.54,.38],[.46,.2],[.38,.02],[.3,-.16]].forEach(([l,a],i)=>{l*=ws;const geo=new THREE.BoxGeometry(l,.16*ws,.016);geo.translate(s*l/2,0,0);
+        const f=add(geo,i?m.wing:m.trim,0,-i*.012*ws,-i*.022,w);f.rotation.z=s*a;f.scale.y=1-i*.06});
       const cov=add(new THREE.SphereGeometry(.2*ws,14,10),m.wing,s*.14*ws,.08*ws,.01,w);cov.scale.set(1,.75,.22)}
     else{const P=[[0,0],[.5,.5],[.95,.25],[.78,.03],[.8,-.18],[.56,-.12],[.5,-.38],[.26,-.2],[.05,-.3]].map(([x,y])=>[s*x*ws,y*ws]),v=[];
       for(let i=1;i<P.length-1;i++)v.push(0,0,0,P[i][0],P[i][1],0,P[i+1][0],P[i+1][1],0);
@@ -592,9 +592,10 @@ function buildHero(cls,team){
     add(new THREE.BoxGeometry(.2,.026,.04),m.eye,0,1.03,.15);
     if(I)add(new THREE.BoxGeometry(.04,.12,.26),m.cloth,0,1.24,-.02);
     const sg=grp(-.33,.58,.28);sg.rotation.y=-.28;
-    add(new THREE.BoxGeometry(.5,.74,.05),m.trim,0,0,0,sg);add(new THREE.BoxGeometry(.42,.66,.056),m.armor,0,0,.003,sg);
-    if(I){add(new THREE.BoxGeometry(.06,.4,.02),m.glow,0,.02,.032,sg);add(new THREE.BoxGeometry(.26,.06,.02),m.glow,0,.08,.032,sg)}
-    else{add(new THREE.OctahedronGeometry(.07),m.glow,0,.04,.035,sg);for(const s of[-1,1]){const h=add(new THREE.ConeGeometry(.035,.16,6),m.bone,s*.08,.14,.04,sg);h.rotation.z=-s*.5}}
+    /* rim (z -.025..+.025), face plate in front of it (.02..+.04), emblem in front of that: no two faces share a plane */
+    add(new THREE.BoxGeometry(.5,.74,.05),m.trim,0,0,0,sg);add(new THREE.BoxGeometry(.42,.66,.02),m.armor,0,0,.03,sg);
+    if(I){add(new THREE.BoxGeometry(.06,.4,.02),m.glow,0,.02,.052,sg);add(new THREE.BoxGeometry(.26,.06,.014),m.glow,0,.08,.049,sg)}
+    else{add(new THREE.OctahedronGeometry(.07),m.glow,0,.04,.05,sg);for(const s of[-1,1]){const h=add(new THREE.ConeGeometry(.035,.16,6),m.bone,s*.08,.14,.055,sg);h.rotation.z=-s*.5}}
     rod([.34,.36,.14],[.34,.8,.3],.025,m.dark);add(new THREE.IcosahedronGeometry(.085,0),m.steel,.34,.85,.32);
     if(!I)for(const[dx,dy,dz]of[[1,0,0],[-1,0,0],[0,1,0],[0,0,1]]){const c=add(new THREE.ConeGeometry(.025,.08,5),m.bone,.34+dx*.09,.85+dy*.09,.32+dz*.09);c.quaternion.setFromUnitVectors(new V3(0,1,0),new V3(dx,dy,dz))}
     g.scale.setScalar(1.12);

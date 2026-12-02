@@ -128,6 +128,7 @@ Rules:
 - Every glowing material is flagged `userData.glow`, so the hit-flash never overrides it.
 - The model faces +Z. The right hand is at +X.
 - Keep a hero under about 70 meshes.
+- Layered parts (shield rim, face plate and emblem; stacked feathers) must never share a face plane. Offset each layer by at least 0.004 units, or the GPU can't tell which is in front and the surface flickers (z-fighting).
 
 ## 7. World
 
